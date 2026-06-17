@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sleek, real-time BigQuery release notes tracker with easy tweeting capabilities. Stay updated with features, issues, changes, and announcements.">
+    <title>BigQuery Release Monitor & Scaling Assistant</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dark-mode">
+    <div class="app-container">
+        <!-- Sidebar / Tweet Composer Panel (Glassmorphic Drawer) -->
+        <aside class="composer-drawer" id="composerDrawer">
+            <div class="drawer-header">
+                <h2><i class="fa-brands fa-twitter"></i> Tweet Composer</h2>
+                <button class="close-btn" id="closeDrawerBtn" aria-label="Close Composer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="drawer-body">
+                <p class="drawer-desc">Review and customize your tweet before posting. We've auto-crafted a summary for you.</p>
+                
+                <div class="selected-card-preview" id="previewCard">
+                    <!-- Dynamic Preview of Selected Update -->
+                    <span class="badge" id="previewBadge">Feature</span>
+                    <span class="preview-date" id="previewDate">June 16, 2026</span>
+                    <p class="preview-text" id="previewSnippet">Table Explorer behavior is moving to the Reference panel...</p>
+                </div>
+                
+                <div class="form-group">
+                    <label for="tweetTextarea">Draft Tweet (<span id="charCount">0</span>/280)</label>
+                    <textarea id="tweetTextarea" rows="6" placeholder="What's happening?"></textarea>
+                    <div class="character-warning" id="charWarning">Character count exceeds 280 limit!</div>
+                </div>
+
+                <div class="composer-actions">
+                    <button class="btn btn-primary btn-tweet" id="publishTweetBtn">
+                        <i class="fa-brands fa-x-twitter"></i> Post Tweet
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="app-header">
+                <div class="header-title-section">
+                    <div class="logo-container">
+                        <i class="fa-solid fa-cloud-bolt logo-icon"></i>
+                    </div>
+                    <div>
+                        <h1>BigQuery Release Monitor</h1>
+                        <p class="subtitle">Track updates, search improvements, and share with the community</p>
+                    </div>
+                </div>
+                
+                <div class="header-actions">
+                    <button class="btn btn-secondary btn-refresh" id="refreshBtn" title="Refresh Release Notes">
+                        <i class="fa-solid fa-arrows-rotate" id="refreshSpinner"></i>
+                        <span>Refresh</span>
+                    </button>
+                    <div class="status-indicator">
+                        <span class="dot" id="statusDot"></span>
+                        <span id="lastUpdatedText">Checking...</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Filters & Search Toolbar -->
+            <section class="toolbar">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="searchInput" placeholder="Search release notes by keywords (e.g. Gemini, GA, autoscaling)..." aria-label="Search release notes">
+                    <button class="clear-btn" id="clearSearchBtn" aria-label="Clear Search"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                
+                <div class="filter-badges-container">
+                    <span class="filter-label">Filter:</span>
+                    <div class="filter-scroll">
+                        <button class="filter-badge active" data-type="all">All Updates</button>
+                        <button class="filter-badge" data-type="Feature"><i class="fa-solid fa-circle-plus"></i> Features</button>
+                        <button class="filter-badge" data-type="Issue"><i class="fa-solid fa-triangle-exclamation"></i> Issues</button>
+                        <button class="filter-badge" data-type="Change"><i class="fa-solid fa-code-compare"></i> Changes</button>
+                        <button class="filter-badge" data-type="Deprecated"><i class="fa-solid fa-ban"></i> Deprecations</button>
+                        <button class="filter-badge" data-type="Announcement"><i class="fa-solid fa-bullhorn"></i> Announcements</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Loading State -->
+            <div class="loading-state" id="loadingState">
+                <div class="spinner-container">
+                    <div class="double-bounce1"></div>
+                    <div class="double-bounce2"></div>
+                </div>
+                <p>Retrieving BigQuery release notes...</p>
+            </div>
+
+            <!-- Error State -->
+            <div class="error-state hidden" id="errorState">
+                <i class="fa-solid fa-circle-exclamation error-icon"></i>
+                <h3>Failed to load release notes</h3>
+                <p id="errorMessage">We encountered an error fetching the RSS feed. Please try again later.</p>
+                <button class="btn btn-primary" id="retryBtn">Retry Connection</button>
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state hidden" id="emptyState">
+                <i class="fa-regular fa-folder-open empty-icon"></i>
+                <h3>No updates match your criteria</h3>
+                <p>Try refining your search terms or clearing active filters.</p>
+                <button class="btn btn-secondary" id="resetFiltersBtn">Reset Filters</button>
+            </div>
+
+            <!-- Cards Grid -->
+            <section class="cards-grid" id="cardsGrid">
+                <!-- Cards will be injected dynamically here -->
+            </section>
+        </main>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast" id="toast">
+        <i id="toastIcon" class="fa-solid fa-check"></i>
+        <span id="toastMessage">Updates refreshed successfully!</span>
+    </div>
+
+    <!-- Custom JavaScript -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
